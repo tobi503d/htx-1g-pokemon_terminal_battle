@@ -3,6 +3,8 @@ Find picktures of pokemon and sink resolution manually
 Resolution = 120 x 120
 
 Show attack dmg, over pokemon, going op and slowly disapering (alpha value)
+
+possible switch to buttons instead of numbers for input
 */
 
 
@@ -14,6 +16,14 @@ float damage;
 boolean fighting = false;
 boolean pickPokemon = true;
 boolean pickAttack = false;
+boolean player1Picking = true;
+
+int player1PokemonPicked;
+int player1MovePicked;
+int player2PokemonPicked;
+int player2MovePicked;
+int player1HP;
+int player2HP;
 
 //hp, attack, defence, sp attack, sp defence, speed, type [fire, water grass, normal]
 
@@ -37,19 +47,17 @@ float[][] typeChart = new float[][] {
     //normal
     {1, 1, 1, 1} };
 
-//power, type [fire, water grass, normal]
-
-//check move stats, power, name
+//power, type [fire, water grass, normal], physical / special [1, 2]
 
 int[][] moves = new int[][] {
     //ember
-    {40, 1},
-    //watergun
-    {40, 2},
-    //grass move
-    {40, 3},
+    {40, 1, 2} ,
+    //water gun
+    {40, 2, 2} ,
+    //wine whip
+    {45, 3, 1} ,
     //tackle
-    {40, 4}
+    {40, 4, 1}
 };
 
 void setup() {
@@ -65,24 +73,53 @@ void draw() {
 }
 
 
-void attack() {
-
+float attack(int attackerPokemon, int attackerMove, int defenderPokemon) {
+    
     /*
     make variables reliand on stats / moves
-    check if attackstat is physical or special
+    check if attackStat is physical or special
     */
-    int power = 1;
-    int attackStat = 1;
-    float stab = 1;
-    float type1 = 1;
-    float type2 = 1;
-    damage = (((((((int(random(100))==10)? 4: 2)/5)+2)*power*attackStat)/50)+2)*stab*type1*type2;
+    int power = moves[attackerMove][0];
+    int attackStat;
+    int defenceStat;
+    float stab;
+    float type1 = typeChart[(moves[attackerMove][1] - 1)][pokemon[defenderPokemon][6]];
+    
+    
+    
+    //stab
+    if (pokemon[attackerPokemon][6] == moves[attackerMove][1]) {
+        stab = 1.3;
+    } else {
+        stab = 1;
+    }
+    
+    //physical or special
+    if (moves[attackerMove][2] == 1) {
+        //physical
+        attackStat = pokemon[attackerPokemon][1];
+        defenceStat = pokemon[defenderPokemon][2];
+    } else {
+        //special
+        attackStat = pokemon[attackerPokemon][3];
+        defenceStat = pokemon[defenderPokemon][4];
+    }
+    
+    
+    damage = ((((((int(random(100)) ==  10) ? 4 : 2) / 5) + 2) * power * ((float)attackStat / defenceStat) / 50) + 2) * stab * type1;
+    
+    return damage;
 }
 
+void endRound() {
+    player1Picking = true;
+    pickAttack = true;
+}
 
 void keyPressed() {
-    if (key >= '0' && key <= '9' && !fighting) {
+    if (key >= '0' && key <= '9' && !fighting && input.length() < 1) {
         input += key;
+        println(input);
         
     }    
     
@@ -98,20 +135,48 @@ void keyPressed() {
     else if ((key == ENTER || key == RETURN)) {
         if (!input.equals("") && !fighting) {
             if (pickPokemon) {
-                
-                
-                pickPokemon = false;
+                if (player1Picking) {
+                    player1PokemonPicked = int(input) - 1;
+                    player1Picking = false;
+                    input = "";
+                    player1HP = pokemon[player1PokemonPicked][0];
+                } else {
+                    player2PokemonPicked = int(input) - 1;
+                    pickPokemon = false;
+                    player1Picking = true;
+                    pickAttack = true;
+                    input = "";
+                    player2HP = pokemon[player2PokemonPicked][0];
+                }
             }  
             else if (pickAttack) {
-                attack();
-                
-                pickAttack = false;
-            } 
-        }
-        
+                if (player1Picking) {
+                    player1MovePicked = int(input) - 1;
+                    player1Picking = false;
+                    input = "";
+                } else {
+                    player2MovePicked = int(input) - 1;
+                    fighting = true;
+                    pickAttack = false;
+                    player1Picking = true;
+                    input = "";
+                    if (pokemon[player1PokemonPicked][5] > pokemon[player2PokemonPicked][5]) {
+                        player2HP -= int(attack(player1PokemonPicked, player1MovePicked, player2PokemonPicked));
+                        if (player2HP > 0) {
+                            player1HP -= int(attack(player2PokemonPicked, player2MovePicked, player1PokemonPicked));
+                        }
+                    } else {
+                        player1HP -= int(attack(player2PokemonPicked, player2MovePicked, player1PokemonPicked));
+                        if (player1HP > 0) {
+                            player2HP -= int(attack(player1PokemonPicked, player1MovePicked, player2PokemonPicked));
+                        }
+                        
+                    }
+                    endRound();
+                }
+            }           
+            
+        } 
     }
+    
 }
-
-
-
-

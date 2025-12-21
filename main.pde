@@ -1,10 +1,10 @@
 /*
-Find picktures of pokemon and sink resolution manually
-Resolution = 120 x 120
 
 Show attack dmg, over pokemon, going op and slowly disapering (alpha value)
 
 possible switch to buttons instead of numbers for input
+
+under draw() add pokemonImage of player 1 and player 2
 */
 
 
@@ -25,7 +25,10 @@ int player2MovePicked;
 int player1HP;
 int player2HP;
 
-//hp, attack, defence, sp attack, sp defence, speed, type [fire, water grass, normal]
+
+
+
+//hp, attack, defence, sp attack, sp defence, speed, type [fire, water, grass, normal]
 
 int[][] pokemon = new int[][] {
     //charmander
@@ -34,8 +37,9 @@ int[][] pokemon = new int[][] {
     {44, 48, 65, 50, 64, 43, 2} ,
     //bulbasaur
     {45, 49, 49, 65, 65, 45, 3} ,
-    //ratata
+    //rattata
     {30, 56, 35, 25, 35, 72, 4} };
+
 
 float[][] typeChart = new float[][] {
     //fire
@@ -60,7 +64,15 @@ int[][] moves = new int[][] {
     {40, 4, 1}
 };
 
+PImage[] pokemonImage = new PImage[4];
+
 void setup() {
+    
+    pokemonImage[0] = loadImage("Images/charmander.png");
+    pokemonImage[1] = loadImage("Images/squirtle.png");
+    pokemonImage[2] = loadImage("Images/bulbasaur.png");
+    pokemonImage[3] = loadImage("Images/rattata.png");
+    
     textSize(16);
     fill(#F214EF);
     fullScreen();
@@ -69,7 +81,9 @@ void setup() {
 
 
 void draw() {
-    
+    if (fighting) {
+        //add pokemonImage of player 1 and player 2
+    }
 }
 
 
@@ -82,6 +96,7 @@ float attack(int attackerPokemon, int attackerMove, int defenderPokemon) {
     int power = moves[attackerMove][0];
     int attackStat;
     int defenceStat;
+    int type2 = 1;
     float stab;
     float type1 = typeChart[(moves[attackerMove][1] - 1)][pokemon[defenderPokemon][6]];
     
@@ -106,7 +121,7 @@ float attack(int attackerPokemon, int attackerMove, int defenderPokemon) {
     }
     
     
-    damage = ((((((int(random(100)) ==  10) ? 4 : 2) / 5) + 2) * power * ((float)attackStat / defenceStat) / 50) + 2) * stab * type1;
+    damage = ((((((int(random(100)) ==  10) ? 4 : 2) / 5) + 2) * power * ((float)attackStat / defenceStat) / 50) + 2) * stab * type1 * type2;
     
     return damage;
 }
